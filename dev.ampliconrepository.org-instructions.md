@@ -17,5 +17,6 @@ This runs inside a container on the same server as the production site to minimi
 6. If you used a different tag for your docker container, update "~/start-server.sh" to match the docker tag you wish to use.
 
 7. Start the server in the new container `./start-server.sh`
+* If you run into the error: `Error response from daemon: Conflict. The container name "/amplicon-dev" is already in use by container *container_id*. You have to remove (or rename) that container to be able to reuse that name.`, remove the Docker container using `docker container rm *container_id*`, and re-run `./start-server.sh`.
 
 8. Verify the server is running, `docker ps` and look for container called `amplicon-dev`.  Examine the logs in `~/AmpliconRepository-dev/logs`. Point a browser at [https://dev.ampliconrepository.org/](https://dev.ampliconrepository.org/) and verify it is running and using the correct version.
