@@ -7,3 +7,4 @@
 4. Use the tag as the title.
 5. Generate release notes.
 6. Publish release.
+7. Follow the instructions here to make the changes live: https://github.com/AmpliconSuite/AmpliconRepository#3-how-to-update-the-server
