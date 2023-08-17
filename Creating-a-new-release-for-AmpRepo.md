@@ -2,7 +2,7 @@
 1. Go to releases page: https://github.com/AmpliconSuite/AmpliconRepository/releases
 2. Draft a new release.
 3. Click on 'Choose a tag', for the tag. 
-> * For tags, it should be v<major version>.<minor>.<patch>_date<mmddyy>
+> * For tags, it should be v\<major version\>.\<minor\>.\<patch\>_date\<mmddyy\>
 > * Example: v1.2.4_081723
 4. Use the tag as the title.
 5. Generate release notes.
