@@ -1,0 +1,2 @@
+For pages like [http://ampliconrepository.org/about/ and http://ampliconrepository.org/faq/](https://docs.ampliconrepository.org/en/latest/), edit the markdown files here:
+https://github.com/AmpliconSuite/AmpliconRepository-docs
