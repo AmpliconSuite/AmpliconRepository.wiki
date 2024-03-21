@@ -14,7 +14,6 @@ export DB_NAME=
 export DB_URI_SECRET=
 
 # Set up the production server https settings 
-export SITE_URL=
 export SECURE_SSL_REDIRECT=
 export ACCOUNT_DEFAULT_HTTP_PROTOCOL=
 export S3_STATIC_FILES=
@@ -28,6 +27,7 @@ export ACCOUNT_AUTHENTICATED_LOGIN_REDIRECTS=
 
 export EMAIL_HOST_USER_SECRET=
 export EMAIL_HOST_PASSWORD_SECRET=
+export SITE_URL=
 
 # Set up mailjet email settings 
 export MAILJET_API=
