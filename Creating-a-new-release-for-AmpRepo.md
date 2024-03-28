@@ -8,3 +8,4 @@
 5. Generate release notes.
 6. Publish release.
 7. Follow the instructions here to make the changes live: https://github.com/AmpliconSuite/AmpliconRepository#3-how-to-update-the-server
+8. Any changes to images or CSS must be independently pushed to S3 bucket.
