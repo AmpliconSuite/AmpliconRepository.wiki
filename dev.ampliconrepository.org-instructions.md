@@ -6,11 +6,11 @@ This runs inside a container on the same server as the production site to minimi
 
 1. SSH into the server.  The hostname and/or IP address is available in the AWS Console.  You cannot ssh into "dev.ampliconrepository.org" as that is just the firewall/load balancer.
 
-2. `cd ~AmpliconRepository-dev`. 
+2. `cd ~/AmpliconRepository-dev`. 
 
-3. This is a clone of the AmpliconRepository git repo.  `git pull` to get the latest code.  Specify a branch if desired.  At the time of this writing it is using the main branch.   Note that this repository has several files (e.g. certificates, config) that are not part of the git repo, so please do not delete and re-clone it  without caching these files and replacing them after the clone.
+3. This is a clone of the AmpliconRepository git repo.  `git pull` to get the latest code.  Specify a branch if desired.  At the time of this writing it is using the main branch.   Note that this repository has several files (e.g. certificates, config) that are not part of the git repo, so please do not delete and re-clone it  without caching these files and replacing them after the clone. Then do `git checkout tags/[release]`
 
-4. Stop the dev repository `./stop-server.sh `
+4. [If there are new environment vars/vars being changed, do the following steps] Stop the dev repository `./stop-server.sh `
 
 5. Build the dev docker container. `docker build -t genepattern/amplicon-repo:dev .`
 
