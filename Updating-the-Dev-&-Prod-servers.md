@@ -2,7 +2,15 @@ For testing and prerelease purposes, we have a dev/beta test version of amplicon
 
 This runs inside a container on the same server as the production site to minimize costs.  Because it requires AWS permissions to access the server, administration of the server is restricted to members of the UCSD "ucsd-cse-ampliconrepository-admin" group who all by default have access to the AWS console through UCSD SSO.  This means that the intern developers may not update this server themselves.
 
-## Updating the dev server
+## Updating the dev / prod server if there is only code change
+- After a release has been made. For more information on how to make a release, view the wiki page "making a release".
+1. SSH into the server, either the dev.ampliconrepository.org / ampliconrepository.org server. 
+    - you can get the IP of the machines on the AWS console
+2. `cd ~/AmpliconRepository-dev` (or without the -dev if you're on the production machine. 
+3. git pull, git fetch -- obtain the latest changes.
+4. Git checkout to tags/**_new tag name_**
+
+## Updating the dev / prod server if there is a dependency change
 
 1. SSH into the server.  The hostname and/or IP address is available in the AWS Console.  You cannot ssh into "dev.ampliconrepository.org" as that is just the firewall/load balancer.
 
