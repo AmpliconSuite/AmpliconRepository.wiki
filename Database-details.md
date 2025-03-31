@@ -11,7 +11,14 @@
 * Each sample, sample_n, can have _m_ features. 
 * Each feature_m has the following fields
     * ["AA_PDF_file", "AA_PNG_file", "AA_amplicon_number", "AA_directory", "AA_summary_file", "All_genes", "CNV_BED_file", "Captured_interval_length", "Classification", "Complexity_score", "Feature_BED_file", "Feature_ID", "Feature_maximum_copy_number", "Feature_median_copy_number", "Filter_flag", "Location", "Oncogenes", "Reference_version", "Run_metadata_JSON", "Sample_metadata_JSON", "Sample_name", "Sample_type", "Tissue_of_origin", "cnvkit_directory", "extra_metadata_from_csv"]
-* To query and filter based on some conditions, you can write a [pymongo query](https://www.w3schools.com/python/python_mongodb_query.asp) or find the project ID first, then use pandas to do filtering. 
+* To query and filter based on some conditions, you can write a [pymongo query](https://www.w3schools.com/python/python_mongodb_query.asp) or find the project ID first, then use Pandas to do filtering. 
+    * For example:
+    1. call "get_one_project" to get a project via project ID. This should be a python dictionary. 
+    2. From the project dictionary, search for the 'runs' field, which gives you the features. 
+    3. Call replace_space_to_underscore to obtain a features list, then wrap it using pd.DataFrame. 
+    * Code example:
+    ![image](https://github.com/user-attachments/assets/ddf1a0a8-58c8-4d37-bf8e-78c4943f073e)
+
 
 ## Notes:
 * DB as of 11/20/24
