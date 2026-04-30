@@ -2,6 +2,14 @@ For testing and prerelease purposes, we have a dev/beta test version of amplicon
 
 This runs inside a container on the same server as the production site to minimize costs.  Because it requires AWS permissions to access the server, administration of the server is restricted to members of the UCSD "ucsd-cse-ampliconrepository-admin" group who all by default have access to the AWS console through UCSD SSO.  This means that the intern developers may not update this server themselves.
 
+## Create a new release on GitHub
+1. Click on the releases page https://github.com/AmpliconSuite/AmpliconRepository/releases
+1. select “draft a new release button”
+1. make a new tag, ends with the date e.g. 2.16.3_042926 was made on April 29, 2026
+1. Title same as tag
+1. Autogenerate release notes.  As long as you used PRs to make changes this should be sufficient
+1. publish release
+
 ## Updating the dev / prod server if there is only code change
 - After a release has been made. For more information on how to make a release, view the wiki page "making a release".
 1. SSH into the server, either the dev.ampliconrepository.org / ampliconrepository.org server. 
