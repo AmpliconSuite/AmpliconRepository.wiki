@@ -11,28 +11,26 @@ This runs inside a container on the same server as the production site to minimi
 1. publish release
 
 ## Updating the dev / prod server if there is only code change
-- After a release has been made. For more information on how to make a release, view the wiki page "making a release".
+
 1. SSH into the server, either the dev.ampliconrepository.org / ampliconrepository.org server. 
     - you can get the IP of the machines on the AWS console
-2. `cd ~/AmpliconRepository-dev` (or without the -dev if you're on the production machine. 
+2. `cd ~/AmpliconRepository-dev` (or  -prod if you're on the production machine). 
 3. git pull, git fetch -- obtain the latest changes.
-4. Git checkout to tags/**_new tag name_**
+4. checkout the latest using the tag you made e.g. “git checkout v2.16.3_042926”
+5. Restart with “~/stop-and-start-repo.sh”
 
-## Updating the dev / prod server if there is a dependency change
+## Updating the dev / prod server if there is a dependency change (requirements.txt)
 
-1. SSH into the server.  The hostname and/or IP address is available in the AWS Console.  You cannot ssh into "dev.ampliconrepository.org" as that is just the firewall/load balancer.
-
-2. `cd ~/AmpliconRepository-dev`. 
-
-3. This is a clone of the AmpliconRepository git repo.  `git pull` to get the latest code.  Specify a branch if desired.  At the time of this writing it is using the main branch.   Note that this repository has several files (e.g. certificates, config) that are not part of the git repo, so please do not delete and re-clone it  without caching these files and replacing them after the clone. Then do `git checkout tags/[release]`
-
-4. [If there are new environment vars/vars being changed, do the following steps] Stop the dev repository `./stop-server.sh `
-
-5. Build the dev docker container. `docker build -t genepattern/amplicon-repo:dev .`
-
-6. If you used a different tag for your docker container, update "~/start-server.sh" to match the docker tag you wish to use.
-
-7. Start the server in the new container `./start-server.sh`
-* If you run into the error: `Error response from daemon: Conflict. The container name "/amplicon-dev" is already in use by container *container_id*. You have to remove (or rename) that container to be able to reuse that name.`, remove the Docker container using `docker container rm *container_id*`, and re-run `./start-server.sh`.
-
-8. Verify the server is running, `docker ps` and look for container called `amplicon-dev`.  Examine the logs in `~/AmpliconRepository-dev/logs`. Point a browser at [https://dev.ampliconrepository.org/](https://dev.ampliconrepository.org/) and verify it is running and using the correct version.
+1. cd ampRepo_for_docker_build/AmpliconRepository/
+2. “git fetch”
+3. checkout the latest using the tag you made “git checkout v2.16.3_042926”
+4. build the container using a different tag so the old container is not destroyed unless the build works “ docker build -t genepattern/amplicon-repo:prod1 .”
+5.  Assuming the build worked proceed, otherwise debug until it does
+6. docker stop amplicon-prod
+7. remove the old container “docker rm amplicon-prod”
+8. reset the tag to the latest  “ docker build -t genepattern/amplicon-repo:prod .”
+9. cd ~/AmpliconRepository_prod
+10. get the latest code “git fetch”
+11. checkout the latest using the tag you made “git checkout v2.16.3_042926”
+12. Create the new container instance “./start-server.sh”
+13. proceed to testing
