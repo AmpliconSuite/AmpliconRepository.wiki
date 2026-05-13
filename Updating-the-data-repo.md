@@ -1,0 +1,1 @@
+Go to AWS console -> AmpRepo -> S3 -> go to bucket refs.amprepo.org -> data/ -> select item (can delete) -> click and drag and drop file to space
