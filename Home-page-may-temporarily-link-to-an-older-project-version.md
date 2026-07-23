@@ -79,18 +79,6 @@
 
   This explains why several clicks or refreshes can appear to “fix” the problem.
 
-  ## Development versus production
-
-   Environment                       Expected behavior
-  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-   Local single-node MongoDB         Replica lag generally does not apply; transient publication states may still occur
-  ────────────────────────────────  ────────────────────────────────────────────────────────────────────────────────────
-   Production replica set            Home-page reads can temporarily return the pre-update state
-  ────────────────────────────────  ────────────────────────────────────────────────────────────────────────────────────
-   Production with page caching      Old links may persist longer than the underlying database lag
-  ────────────────────────────────  ────────────────────────────────────────────────────────────────────────────────────
-   Multiple application instances    Requests may alternate between fresh and stale cached responses
-
   ## How to investigate an incident
 
   Record the project name, old and new UUIDs, and approximate incident time. Then check:
