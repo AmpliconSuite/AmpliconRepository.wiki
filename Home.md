@@ -18,6 +18,12 @@ Welcome to the AmpliconRepository wiki!
 * [**Off-site backups**](Off-site-backups) — the procedure for the copies a
   person takes by hand, and what to do after a total loss.
 
+### Storage cleanup
+
+* [**Storage cleanup tools**](Storage-cleanup-tools) — which tool answers which
+  question, how to run one against dev or production, how to read a validator
+  failure, and the four-step procedure for any write to production.
+
 ### Data and troubleshooting
 
 * [Database details](Database-details)
