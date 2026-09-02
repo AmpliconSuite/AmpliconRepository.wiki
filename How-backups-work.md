@@ -216,6 +216,45 @@ already there and downloads nothing.
 
 ---
 
+## Has the deleted storage come back?
+
+A separate question that gets asked repeatedly, so it has its own script rather
+than living in somebody's memory:
+
+```
+python check_volume_reclamation.py --profile <your-aws-profile>
+```
+
+Between 31 August and 2 September 2026, **257.80 GiB** was deleted from the
+cluster. CloudWatch's `VolumeBytesUsed` — the number AWS bills on — did not
+move. The script reports whether it has since.
+
+**The trap it exists to avoid.** `VolumeBytesUsed` dips below its plateau
+several times a day on its own, for an hour or two at a time, and has gone as
+low as 697.34 GiB. Every one of those dips has returned to the same plateau. A
+dip is not reclamation, however deep it goes and however long it lasts — one was
+read as the start of reclamation once and was wrong.
+
+So the script reads the **maximum over a trailing eight hours**, not the current
+value. The longest excursion seen is a little over three hours, so an eight-hour
+window always contains plateau time and its maximum is the plateau even when the
+read happens mid-dip. Only a fall in that number means storage came back.
+
+Two things it will not do, deliberately:
+
+* It does not report `collStats.unusedStorageSize`. That figure froze
+  byte-identical across a 4 GiB write on this cluster and was the basis for a
+  "~43 GB is already free" claim that was not true.
+* It does not treat the latest datapoint as the answer. That value is printed,
+  labelled as possibly mid-dip, and excluded from the verdict.
+
+As of 2 September 2026 the verdict is **no reclamation**. That is a fact about
+the storage engine, not a fault, and nothing on our side is waiting on it. If it
+ever changes, re-baseline the script so the next reader compares against the new
+plateau rather than the old one.
+
+---
+
 ## A five-minute health check
 
 ```
