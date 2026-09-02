@@ -92,19 +92,40 @@ The payload is the part no download button can reasonably carry. Pull it with
 the public API instead — no credentials needed for public projects.
 
 ```
-# List every public project and its current version
-curl -s https://ampliconrepository.org/api/v1/projects | \
-  python -m json.tool > projects.json
+# 1. Every public project, with its id, name, visibility and versions.
+curl -s https://ampliconrepository.org/api/v1/projects/ > projects.json
 
-# Then, for each project id, fetch its download
-curl -sL -o "<project_name>.tar.gz" \
-  "https://ampliconrepository.org/project/<project_id>/download"
+# 2. Resolve the ids you want into download URLs, in one call.
+python - <<'EOF' > ids.json
+import json
+projects = json.load(open('projects.json'))
+print(json.dumps({'ids': [p['id'] for p in projects
+                          if p.get('visibility') == 'public']}))
+EOF
+
+curl -s -X POST https://ampliconrepository.org/api/v1/projects/download/ \
+     -H "Content-Type: application/json" --data @ids.json > downloads.json
+
+# 3. Fetch each one. download_url is pre-signed and expires, so do this now.
+python - <<'EOF'
+import json, subprocess
+for row in json.load(open('downloads.json'))['downloads']:
+    subprocess.run(['curl', '-sL', '-o', row['project_name'] + '.tar.gz',
+                    row['download_url']], check=True)
+EOF
 ```
 
-Take the **current** version of each — that is what the id in
-`current_version_id` names in the URL manifest. Older versions are recoverable
-from the cluster snapshots and are not worth carrying off-site: they are 64% of
-production storage, measured 2026-09-02, and nobody browses them.
+`downloads.json` also carries a `skipped` list — ids that do not exist, have no
+archive, or are not accessible. Check it is empty, or know why it is not.
+
+A token is only needed for private projects; add
+`-H "Authorization: Token <token>"` from **Profile ▸ API token** if you want
+those too.
+
+Take the **current** version of each — that is the id in `current_version_id`
+in the URL manifest. Older versions are recoverable from the cluster snapshots
+and are not worth carrying off-site: they are 64% of production storage,
+measured 2026-09-02, and nobody browses them.
 
 Keep `projects.json` beside the tarballs. Together with the URL manifest it is
 what tells a rebuild which tarball belongs at which old URL.
