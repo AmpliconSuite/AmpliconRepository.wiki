@@ -12,9 +12,11 @@ Welcome to the AmpliconRepository wiki!
 
 ### Backups and recovery
 
-* [**Off-site backups**](Off-site-backups) — the copies that leave AWS, and how
-  to take them. Everything else lives in the same AWS account as the data it
-  protects.
+* [**How backups work**](How-backups-work) — the whole picture: what is
+  protected by what, the policy decisions and their reasoning, how to restore,
+  and a five-minute health check.
+* [**Off-site backups**](Off-site-backups) — the procedure for the copies a
+  person takes by hand, and what to do after a total loss.
 
 ### Data and troubleshooting
 

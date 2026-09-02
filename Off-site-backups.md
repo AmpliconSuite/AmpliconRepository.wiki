@@ -24,7 +24,7 @@ enough metadata to rebuild around it.
 | What | Size | Where from | How often |
 |---|---|---|---|
 | Current version of every public project | varies | the API (below) | every few months |
-| Metadata dump | ~51 MiB | Admin ▸ Download Backups | every few months |
+| Metadata dump | ~39 MiB | Admin ▸ Download Backups | every few months |
 | `caper.sqlite3` | ~105 KB | Admin ▸ Download Backups | every few months |
 | Project URL manifest | a few hundred KB | Admin ▸ Download Backups | every few months |
 | AmpliconArchitect reference builds | 26.3 GiB | `download_refs.py` | when they change |
