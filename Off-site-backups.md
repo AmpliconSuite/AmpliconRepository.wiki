@@ -149,7 +149,9 @@ they just would not come back automatically.
 `refs.ampliconrepository.org` holds the AmpliconArchitect reference builds:
 GRCh37, GRCh38, GRCh38_viral, hg19 and mm10, indexed and plain — ten tarballs,
 26.3 GiB, measured 2026-09-02. **Every analysis this site has ever served was
-produced against them**, and they are in no backup.
+produced against them**, and until 2 Sep 2026 they were in no backup. A verified
+copy has since been taken off AWS: all ten files `downloaded and verified`,
+28,234,799,306 bytes, about twelve minutes on a home connection.
 
 The bucket is public, so the script needs no credentials and runs from any
 machine:

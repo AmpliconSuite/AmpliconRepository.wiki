@@ -195,21 +195,24 @@ restored is a belief, not a backup.
 
 ## What is not covered
 
-1. **The reference builds.** `refs.ampliconrepository.org` holds 26.30 GiB in
-   ten tarballs, and every analysis this site has served was produced against
-   them. `download_refs.py` copies and verifies them from any machine — it needs
-   no credentials, because the bucket is public. This is the largest single-copy
-   thing left.
-2. **The DocumentDB payload cannot leave AWS.** There is no `start-export-task`
+1. **The DocumentDB payload cannot leave AWS.** There is no `start-export-task`
    in the DocumentDB API; a snapshot can be copied to another region and nowhere
    else. So the catalogue goes off AWS at a few tens of megabytes and the
    362.50 GiB does not. **That is a stated position, not an oversight** — a
    rebuilt site would be re-uploaded projects behind their original URLs, which
    is what the URL manifest exists to make possible.
-3. **`amprepo-backups` is itself unversioned.** The nightly job holds both
+2. **`amprepo-backups` is itself unversioned.** The nightly job holds both
    `PutObject` and `DeleteObject` on its own prefix, so a bug in the uploader or
    a mistyped `aws s3 rm` is not recoverable. One command fixes it, and it
    matters more here than on the bucket it protects.
+
+**No longer on this list: the reference builds.** `refs.ampliconrepository.org`
+holds 26.30 GiB in ten tarballs, and every analysis this site has served was
+produced against them. A verified copy was taken off AWS on **2 Sep 2026** —
+`download_refs.py`, all ten files `downloaded and verified` against the md5sums
+published beside them, 28,234,799,306 bytes in about twelve minutes. Re-run it
+with `--verify-only` after any change to the reference set; it hashes what is
+already there and downloads nothing.
 
 ---
 
