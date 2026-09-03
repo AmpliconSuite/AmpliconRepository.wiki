@@ -8,6 +8,7 @@ Welcome to the AmpliconRepository wiki!
 * [New Release Production Testing](New-Release-Production-Testing)
 * [Becoming Admin on a development server](Becoming-Admin-on-a-development-server)
 * [dev.ampliconrepository.org instructions](dev.ampliconrepository.org-instructions)
+* [**Development server**](Development-Server) — what dev is for, the landing-page passphrase, and how to get a dev account
 * [config file requirements](config-file-requirements)
 
 ### Backups and recovery
