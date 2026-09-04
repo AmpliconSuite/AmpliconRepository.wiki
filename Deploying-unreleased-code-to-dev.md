@@ -28,6 +28,55 @@
 
   Changes to `requirements.txt` or `Dockerfile` require rebuilding the Docker image.
 
+  ### What it looks like when you ignore that
+
+  Worth knowing, because the failure is confusing and the obvious fix makes it
+  worse. Recorded from an actual occurrence on 2026-09-04.
+
+  Deploying a branch that adds a dependency and restarting gives a container
+  that will not start. `docker ps` shows it `Restarting`, the site returns
+  nothing at all, and `logs/gunicorn.log` ends in a `ModuleNotFoundError` for
+  the new package, raised while Django populates `INSTALLED_APPS`.
+
+  Three things make the recovery non-obvious:
+
+  1. **The application's packages live in a virtualenv at `/opt/venv`, not in
+     the system Python.** `docker exec amplicon-dev pip3 install <pkg>` appears
+     to succeed and changes nothing the application can see. Worse, the system
+     Python has no Django, so pip resolves the dependency tree from scratch and
+     will happily install a *newer major* Django alongside — on 2026-09-04 that
+     was Django 5.2.17 next to the venv's pinned 4.0.6. The application never
+     loaded it, but the container was left in a confusing state.
+     Use `/opt/venv/bin/pip` when you mean the application's environment.
+
+  2. **You cannot `docker exec` into a crash-looping container.** The restart
+     policy is `unless-stopped`, so it cycles too fast to get a shell. To
+     recover, stop it, check out a commit that predates the dependency, start it
+     so it boots, install into `/opt/venv`, then stop, return to the test
+     commit, and start again.
+
+  3. **`--no-deps` is not a shortcut.** It avoids the Django-upgrade problem but
+     installs nothing the package needs. On 2026-09-04 that produced a second
+     crash loop on `No module named 'yaml'`, because `drf-spectacular` requires
+     `PyYAML`, which was not pinned in `requirements.txt` and was absent from
+     the image. Prefer a constraints file, or just rebuild the image.
+
+  ### Which restart command does what
+
+  This matters when a container has been modified in place:
+
+  - `~/stop-and-start-repo.sh` runs `docker stop` then `docker start`. The
+    container's writable layer survives, so anything installed into it is still
+    there.
+  - `./start-server.sh` runs `docker run`, creating a **new** container from the
+    image. Anything installed into the old container's writable layer is gone.
+
+  So a dev box carrying a hand-installed dependency keeps working across
+  ordinary restarts and breaks the moment someone recreates the container —
+  with no warning that the two commands differ. Rebuild the image instead of
+  leaving that trap; the procedure is in
+  [Updating the Dev & Prod servers](https://github.com/AmpliconSuite/AmpliconRepository/wiki/Updating-the-Dev-&-Prod-servers).
+
   ## 1. Test and push the branch
 
   Make and test the changes locally, then commit and push the branch:
