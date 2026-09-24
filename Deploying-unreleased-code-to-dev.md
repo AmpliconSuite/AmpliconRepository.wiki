@@ -100,6 +100,14 @@
   1. Confirm that no background tasks are running.
   2. Enable shutdown mode.
 
+  Or from a shell on the server itself, if its current checkout is newer than v4.3.3 and includes `shutdown_mode.py`. On prod, use `amplicon-prod` and `caper`:
+
+  ```bash
+  docker exec -w /srv amplicon-dev /opt/venv/bin/python shutdown_mode.py --expect-db caper-dev status
+  docker exec -w /srv amplicon-dev /opt/venv/bin/python shutdown_mode.py --expect-db caper-dev on    # refuses while tasks run
+  docker exec -w /srv amplicon-dev /opt/venv/bin/python shutdown_mode.py --expect-db caper-dev wait  # blocks until none run
+  ```
+
   Then SSH into the development EC2 instance.
 
   ## 3. Inspect the current dev checkout
@@ -169,6 +177,8 @@
   - The page or action affected by the change
 
   If shutdown mode was enabled, return to /admin-prepare-shutdown/ and disable it after verification.
+
+  From a shell: `docker exec -w /srv amplicon-dev /opt/venv/bin/python shutdown_mode.py --expect-db caper-dev off` (`amplicon-prod`/`caper` on prod).
 
   ## Version-display caveat
 

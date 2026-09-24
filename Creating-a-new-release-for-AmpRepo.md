@@ -13,6 +13,15 @@
   and force-moves the release tag to the version commit.
   8. Before deploying, go to `/admin-prepare-shutdown/` from the admin menu on the target site, confirm no background tasks are running, and
   enable shutdown mode.
+
+     Or from a shell on the server itself, if its current checkout is newer than v4.3.3 and includes `shutdown_mode.py`. On prod, use `amplicon-prod` and `caper`:
+
+     ```bash
+     docker exec -w /srv amplicon-dev /opt/venv/bin/python shutdown_mode.py --expect-db caper-dev status
+     docker exec -w /srv amplicon-dev /opt/venv/bin/python shutdown_mode.py --expect-db caper-dev on    # refuses while tasks run
+     docker exec -w /srv amplicon-dev /opt/venv/bin/python shutdown_mode.py --expect-db caper-dev wait  # blocks until none run
+     ```
+
   9. SSH into the target EC2 instance.
   10. In the running checkout:
 
@@ -63,4 +72,6 @@
 
   14. Smoke-test the site.
   15. Return to `/admin-prepare-shutdown/` and disable shutdown mode.
+
+      From a shell: `docker exec -w /srv amplicon-dev /opt/venv/bin/python shutdown_mode.py --expect-db caper-dev off` (`amplicon-prod`/`caper` on prod).
   16. Repeat the deploy process for production after dev has been validated.
