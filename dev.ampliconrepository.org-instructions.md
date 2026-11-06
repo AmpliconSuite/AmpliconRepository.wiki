@@ -8,6 +8,8 @@ Here are the steps for updating the dev server on AWS, dev.ampliconrepository.or
    3. On the next page you may need to change the username on the next page from 'root' to 'ubuntu'. Click connect.
 Now you should have a terminal on the server in your browser.
 
+Take the [operator lock](Operator-lock) before changing the server, and release it when you're done.
+
 2. If no changes to required packages, jump to step 3.
    1. Stop the docker container with "`docker exec -t amplicon-dev bash /srv/caper/stop-server.sh`"
    2. Remove the old container with "`docker rm amplicon-dev`"

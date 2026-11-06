@@ -10,6 +10,8 @@ This runs inside a container on the same server as the production site to minimi
 1. Autogenerate release notes.  As long as you used PRs to make changes this should be sufficient
 1. publish release
 
+Take the [operator lock](Operator-lock) before changing either server, and release it when you're done. The full steps are in [Creating a new release for AmpRepo](Creating-a-new-release-for-AmpRepo).
+
 ## Updating the dev / prod server if there is only code change
 
 1. SSH into the server, either the dev.ampliconrepository.org / ampliconrepository.org server. 

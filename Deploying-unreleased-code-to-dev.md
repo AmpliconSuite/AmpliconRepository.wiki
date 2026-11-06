@@ -93,22 +93,32 @@
 
   Using an exact commit SHA makes the deployment reproducible even if additional commits are later pushed to the branch.
 
-  ## 2. Prepare the development server
+  ## 2. Take the operator lock and prepare the development server
+
+  Take the [operator lock](Operator-lock) first, from a shell on the server. The checkout on the server needs to include
+  `ops_lock.py`. If it doesn't yet, take the lock right after `git checkout` in step 4.
+
+  ```bash
+  export OPS_LOCK_HOLDER=human:<you>     # an agent uses claude:<session id>
+  OPS="docker exec -w /srv -e OPS_LOCK_HOLDER -e OPS_LOCK_TOKEN amplicon-dev /opt/venv/bin/python"
+
+  $OPS ops_lock.py --expect-db caper-dev status    # if someone holds it, talk to them or use wait
+  $OPS ops_lock.py --expect-db caper-dev acquire --owner <you> --reason "deploying <commit-sha>" --ttl 1h
+  export OPS_LOCK_TOKEN=<the token it printed>
+  ```
 
   If users may be creating or editing projects, visit /admin-prepare-shutdown/ on the development site:
 
   1. Confirm that no background tasks are running.
   2. Enable shutdown mode.
 
-  Or from a shell on the server itself, if its current checkout is newer than v4.3.3 and includes `shutdown_mode.py`. On prod, use `amplicon-prod` and `caper`:
+  Or from the same shell, which refuses `on` if you don't hold the lock:
 
   ```bash
-  docker exec -w /srv amplicon-dev /opt/venv/bin/python shutdown_mode.py --expect-db caper-dev status
-  docker exec -w /srv amplicon-dev /opt/venv/bin/python shutdown_mode.py --expect-db caper-dev on    # refuses while tasks run
-  docker exec -w /srv amplicon-dev /opt/venv/bin/python shutdown_mode.py --expect-db caper-dev wait  # blocks until none run
+  $OPS shutdown_mode.py --expect-db caper-dev status
+  $OPS shutdown_mode.py --expect-db caper-dev on    # refuses while tasks run
+  $OPS shutdown_mode.py --expect-db caper-dev wait  # blocks until none run
   ```
-
-  Then SSH into the development EC2 instance.
 
   ## 3. Inspect the current dev checkout
 
@@ -178,7 +188,9 @@
 
   If shutdown mode was enabled, return to /admin-prepare-shutdown/ and disable it after verification.
 
-  From a shell: `docker exec -w /srv amplicon-dev /opt/venv/bin/python shutdown_mode.py --expect-db caper-dev off` (`amplicon-prod`/`caper` on prod).
+  From a shell: `$OPS shutdown_mode.py --expect-db caper-dev off`
+
+  Then release the lock: `$OPS ops_lock.py --expect-db caper-dev release`
 
   ## Version-display caveat
 
@@ -195,7 +207,7 @@
 
   ## Rolling back
 
-  To return to the commit that was running before the test:
+  Hold the [operator lock](Operator-lock) while rolling back. To return to the commit that was running before the test:
 
   cd /home/ubuntu/AmpliconRepository-dev
   source caper/config.sh

@@ -83,6 +83,9 @@ Substitute `amplicon-dev` for the dev box. Three things to know:
 * **Never print `DB_URI_SECRET`**, and remember `config.sh` also holds mail
   keys. Redaction has to cover quoted forms, not just bare ones.
 
+Tools that write refuse to run on dev or prod unless you hold the
+[operator lock](Operator-lock). Report-only runs don't need it.
+
 Reading production is fine and needs no ceremony. Writing to it does — see
 below.
 
