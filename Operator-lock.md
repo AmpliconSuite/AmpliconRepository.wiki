@@ -2,7 +2,7 @@ The operator lock tells other people and agents that someone is changing dev or 
 
 There is no on/off switch. You take it for a job, and you release it when the job is done. If you forget or crash, the lease runs out by itself.
 
-It's on any server whose checkout includes `ops_lock.py`: dev since 2026-11-06, and prod from the first release after v4.8.0. If the checkout hasn't got it yet, take the lock right after `git checkout` during the deploy that brings it.
+It's on dev and prod since 2026-11-06, from release v4.9.0_110626. A checkout older than that has no `ops_lock.py`, so a deploy that brings it takes the lock right after `git checkout`.
 
 ## When you need it
 
