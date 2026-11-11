@@ -95,11 +95,11 @@ still reaches back past the snapshot, because that is what makes it redundant.
 
 ### 3. Nightly `caper.sqlite3` to S3 — the accounts
 
-`backup_sqlite.py`, from the crontab on both hosts at **00:05**:
+`python -m caper.backup_sqlite`, from the crontab on both hosts at **00:05**:
 
 ```
-5 0 * * * docker exec -w /srv amplicon-<env> bash -c 'set -a; source /srv/caper/config.sh; set +a; \
-  /opt/venv/bin/python /srv/backup_sqlite.py --db /srv/caper/caper.sqlite3 --execute' \
+5 0 * * * docker exec -w /srv/caper amplicon-<env> bash -c 'set -a; source /srv/caper/config.sh; set +a; \
+  /opt/venv/bin/python -m caper.backup_sqlite --db /srv/caper/caper.sqlite3 --execute' \
   >> ~/backup_sqlite.log 2>&1
 ```
 
@@ -132,7 +132,7 @@ tail -20 ~/backup_sqlite.log     # on the host
 
 Three download controls that build and stream the accounts database, a metadata
 dump of every collection except `fs.chunks`, and a manifest of every project
-URL. They call `backup_sqlite.py` and `dump_metadata.write_dump()` rather than
+URL. They call `caper.backup_sqlite` and `caper.dump_metadata.write_dump()` rather than
 reimplementing them, so there is no second definition of "what belongs in a
 backup" to drift.
 
@@ -209,7 +209,7 @@ restored is a belief, not a backup.
 **No longer on this list: the reference builds.** `refs.ampliconrepository.org`
 holds 26.30 GiB in ten tarballs, and every analysis this site has served was
 produced against them. A verified copy was taken off AWS on **2 Sep 2026** —
-`download_refs.py`, all ten files `downloaded and verified` against the md5sums
+`scripts/maintenance/download_refs.py`, all ten files `downloaded and verified` against the md5sums
 published beside them, 28,234,799,306 bytes in about twelve minutes. Re-run it
 with `--verify-only` after any change to the reference set; it hashes what is
 already there and downloads nothing.
@@ -218,40 +218,20 @@ already there and downloads nothing.
 
 ## Has the deleted storage come back?
 
-A separate question that gets asked repeatedly, so it has its own script rather
-than living in somebody's memory:
+No. Between 31 August and 2 September 2026, **257.80 GiB** was deleted from the
+cluster, and CloudWatch's `VolumeBytesUsed`, the number AWS bills on, stayed on
+its ~715 GiB plateau through at least 4 November 2026. That's how the storage
+engine behaves, not a fault, and nothing on our side is waiting on it.
 
-```
-python check_volume_reclamation.py --profile <your-aws-profile>
-```
+If you check again, read the **maximum over a trailing eight hours**, not the
+current value. `VolumeBytesUsed` dips below its plateau several times a day on
+its own, as low as 697.34 GiB, for up to about three hours, and every dip has
+returned to the plateau. A dip is not reclamation. Don't use
+`collStats.unusedStorageSize` either: it froze byte-identical across a 4 GiB
+write on this cluster.
 
-Between 31 August and 2 September 2026, **257.80 GiB** was deleted from the
-cluster. CloudWatch's `VolumeBytesUsed` — the number AWS bills on — did not
-move. The script reports whether it has since.
-
-**The trap it exists to avoid.** `VolumeBytesUsed` dips below its plateau
-several times a day on its own, for an hour or two at a time, and has gone as
-low as 697.34 GiB. Every one of those dips has returned to the same plateau. A
-dip is not reclamation, however deep it goes and however long it lasts — one was
-read as the start of reclamation once and was wrong.
-
-So the script reads the **maximum over a trailing eight hours**, not the current
-value. The longest excursion seen is a little over three hours, so an eight-hour
-window always contains plateau time and its maximum is the plateau even when the
-read happens mid-dip. Only a fall in that number means storage came back.
-
-Two things it will not do, deliberately:
-
-* It does not report `collStats.unusedStorageSize`. That figure froze
-  byte-identical across a 4 GiB write on this cluster and was the basis for a
-  "~43 GB is already free" claim that was not true.
-* It does not treat the latest datapoint as the answer. That value is printed,
-  labelled as possibly mid-dip, and excluded from the verdict.
-
-As of 2 September 2026 the verdict is **no reclamation**. That is a fact about
-the storage engine, not a fault, and nothing on our side is waiting on it. If it
-ever changes, re-baseline the script so the next reader compares against the new
-plateau rather than the old one.
+The script that did this check, `check_volume_reclamation.py`, was retired in
+November 2026 and is in git history: `git show 90d977f:check_volume_reclamation.py`.
 
 ---
 

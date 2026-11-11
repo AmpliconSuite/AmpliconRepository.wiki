@@ -5,7 +5,7 @@ which question, how to run it against dev or production, and what to do with
 what it tells you.
 
 It is the *procedure*. The design behind it — why authority runs documents to
-files, why the chain view is derived, why deletion writes the tombstone before
+files, why deletion writes the tombstone before
 purging the payload — is in `docs/backend-architecture.md` in the repository.
 Read that if you want to know *why*; read this if you have to run something.
 
@@ -28,7 +28,7 @@ Every tool here falls into one of four kinds:
 | **Surveyors** | Never | `report_gridfs_orphans.py`, `manage.py ownership_survey`, `snapshot_storage.py` |
 | **Validators** | Never | `validate_project_lineage.py`, `verify_indexes.py` |
 | **Sweepers** | Yes, with `--execute` | `sweep_gridfs_unreferenced.py`, `sweep_s3_unreferenced.py`, `cleanup_failed_upload_residue.py` |
-| **Backfills / repairs** | Yes | `rebuild_version_chains.py`, `repair_head_chain_fields.py`, the `backfill_*` scripts |
+| **Backfills / repairs** | Yes | `backfill_project_status.py`, `recover_deleted_version.py` |
 
 Every sweeper is **report-only by default**. Adding `--execute` is the moment
 the run changes from a question into an action, and there is no tool here that
@@ -50,25 +50,25 @@ reviewed.
 | Which project owns each file? (the admin page's data) | `manage.py ownership_survey` |
 | How much storage is in each state, and which way is it going? | Admin ▸ Statistics, backed by `snapshot_storage.py` |
 | Is the version history internally consistent? | `validate_project_lineage.py` |
-| Did the storage I deleted actually come back? | `check_volume_reclamation.py` |
+| Did the storage I deleted actually come back? | No; see [How backups work](How-backups-work#has-the-deleted-storage-come-back) |
 | Which S3 objects can nothing ever ask for again? | `sweep_s3_unreferenced.py` (report-only) |
 | A failed upload left files behind | `cleanup_failed_upload_residue.py` |
 | An upload crashed and left a placeholder project | `clear_stale_uploads.py` |
-| The chain view disagrees with the documents | `rebuild_version_chains.py` |
 | What URLs must keep working if we rebuild? | Admin ▸ Download Backups ▸ URL manifest |
 
 ---
 
 ## Running anything against a server
 
-The scripts live in the checkout, which is bind-mounted into the container at
-`/srv`. Run them **inside the container**, so they get the environment from
+The scripts live in the checkout under `scripts/diagnostics/` (read-only) and
+`scripts/maintenance/` (they write), and the checkout is bind-mounted into the
+container at `/srv`. `scripts/README.md` in the repository lists them all. Run them **inside the container**, so they get the environment from
 `config.sh`:
 
 ```bash
 sudo docker exec -w /srv amplicon-prod bash -c \
   'set -a; source /srv/caper/config.sh; set +a; \
-   exec /opt/venv/bin/python /srv/<script>.py <args>'
+   exec /opt/venv/bin/python /srv/scripts/<diagnostics|maintenance>/<script>.py <args>'
 ```
 
 Substitute `amplicon-dev` for the dev box. Three things to know:
@@ -94,11 +94,11 @@ below.
 ## Reading a validator failure
 
 ```bash
-/opt/venv/bin/python /srv/validate_project_lineage.py --expect-db caper
+/opt/venv/bin/python /srv/scripts/diagnostics/validate_project_lineage.py --expect-db caper
 ```
 
 It prints one line per invariant with the full sentence it asserts, so **you do
-not need a table of what I1, I7, I9 and the rest mean here — the tool tells
+not need a table of what I1, I7 and the rest mean here — the tool tells
 you.** That is deliberate: a second copy of the list kept on this page would
 drift from the one in the code, and a list maintained in two places is the exact
 defect this whole area was dug out of. The same goes for the transition labels
@@ -119,10 +119,6 @@ so they can be exercised somewhere that is not production.
 
 What to do with the common ones:
 
-* **I9 — chain view stale.** The derived `project_version_chains` collection no
-  longer matches the documents. The documents are the authority by definition,
-  so this is recoverable, not corruption. Fix with `rebuild_version_chains.py`.
-  Editing a project by hand is a normal way to cause it.
 * **I7 — a LIVE document listed in another chain's history.** Two chains claim
   one document: its own page renders it as current while another project's
   history renders it as a past version. Worth investigating; it is also what
@@ -162,10 +158,9 @@ on dev, 40 of 40 missed on the default preference and 0 of 40 missed pinned to
 
 For most writers this is a hazard rather than a fault, because their
 `update_one` filter re-asserts what the plan saw, so a stale plan is a no-op.
-It is a genuine fault for anything that writes a *derived* value —
-`rebuild_version_chains.py` stores a digest computed from the documents it
-read, so a lagging replica makes it store a digest for a state that no longer
-exists, and report success. It is pinned as of 2 September 2026. If you write a
+It is a genuine fault for anything that writes a *derived* value: the retired
+`rebuild_version_chains.py` stored a digest computed from what it read, so a lagging
+replica made it record a state that no longer existed, and report success. If you write a
 new script that touches this cluster, pin it.
 
 ---
@@ -224,10 +219,10 @@ Five minutes, all read-only, all from inside the container:
 
 ```bash
 # 1. Is the lineage consistent?  Expect: 0 failing.
-python /srv/validate_project_lineage.py --expect-db caper
+python /srv/scripts/diagnostics/validate_project_lineage.py --expect-db caper
 
 # 2. Is there any GridFS residue?  Expect: 100% owned, every residue bucket 0.
-python /srv/report_gridfs_orphans.py --expect-db caper
+python /srv/scripts/diagnostics/report_gridfs_orphans.py --expect-db caper
 ```
 
 Then look at **Admin ▸ Statistics** for the storage trend and **Admin ▸ File
@@ -251,7 +246,8 @@ numbers come from the run in front of you rather than from this page.
   have been removed across both databases without `VolumeBytesUsed` moving.
   `collStats` free-list figures are worse than useless here —
   `unusedStorageSize` froze byte-identical across a multi-gigabyte write and
-  drifted on quiet days. Use `check_volume_reclamation.py`, and expect the same
+  drifted on quiet days. Read `VolumeBytesUsed` as described in
+  [How backups work](How-backups-work#has-the-deleted-storage-come-back), and expect the same
   behaviour from versioned S3 (see above).
 * **A large payload can take longer to delete than a request may live**
   (roughly `96.4 × GiB + 0.035 × files` seconds against a 900-second worker

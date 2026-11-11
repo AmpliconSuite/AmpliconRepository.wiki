@@ -11,12 +11,12 @@ Now you should have a terminal on the server in your browser.
 Take the [operator lock](Operator-lock) before changing the server, and release it when you're done.
 
 2. If no changes to required packages, jump to step 3.
-   1. Stop the docker container with "`docker exec -t amplicon-dev bash /srv/caper/stop-server.sh`"
+   1. Stop the docker container: "`docker exec -t amplicon-dev bash /srv/caper/stop-server.sh`" (waits for background tasks), then "`docker stop amplicon-dev`". These two replace the old root `./stop-server.sh`, which ran them both. A bare `docker stop` skips the wait.
    2. Remove the old container with "`docker rm amplicon-dev`"
    3. "`cd  /home/ubuntu/ampRepo_for_docker_build/AmpliconRepository`"
    4. `git checkout <branch or tag name>`
    5. `docker build -t genepattern/amplicon-repo:dev .` 
-   6. set up the new container to run the code with the updated requirements `/home/ubuntu/AmpliconRepository-dev/start-server.sh`.  This will now have the new container but the old code
+   6. set up the new container to run the code with the updated requirements `/home/ubuntu/AmpliconRepository-dev/scripts/deploy/start-server.sh`.  This will now have the new container but the old code
 Proceed to step 3.
 
 3. Update the server code from github .  

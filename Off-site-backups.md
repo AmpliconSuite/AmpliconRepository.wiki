@@ -27,7 +27,7 @@ enough metadata to rebuild around it.
 | Metadata dump | ~39 MiB | Admin ▸ Download Backups | every few months |
 | `caper.sqlite3` | ~105 KB | Admin ▸ Download Backups | every few months |
 | Project URL manifest | a few hundred KB | Admin ▸ Download Backups | every few months |
-| AmpliconArchitect reference builds | 26.3 GiB | `download_refs.py` | when they change |
+| AmpliconArchitect reference builds | 26.3 GiB | `scripts/maintenance/download_refs.py` | when they change |
 
 Put them somewhere that is not AWS. Anything works for the small three — they
 total well under 100 MB.
@@ -58,7 +58,8 @@ the same command that checks the six-monthly one:
 
 ```
 tar xzf metadata-caper-<stamp>.tar.gz
-python dump_metadata.py --verify-only metadata-caper-<stamp>
+cd <your clone>/caper
+python -m caper.dump_metadata --verify-only /path/to/metadata-caper-<stamp>
 ```
 
 That re-reads every file, checks its sha256, and counts its lines against what
@@ -157,7 +158,7 @@ The bucket is public, so the script needs no credentials and runs from any
 machine:
 
 ```
-python download_refs.py --out ~/amplicon-refs
+python scripts/maintenance/download_refs.py --out ~/amplicon-refs
 ```
 
 It checks each file against the md5sum published beside it in the bucket and
@@ -166,7 +167,7 @@ cost of hashing what is already there. To re-check an existing copy without
 downloading:
 
 ```
-python download_refs.py --out ~/amplicon-refs --verify-only
+python scripts/maintenance/download_refs.py --out ~/amplicon-refs --verify-only
 ```
 
 Exit status is non-zero if anything is missing or unverified.

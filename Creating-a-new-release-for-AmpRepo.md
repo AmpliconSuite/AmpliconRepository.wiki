@@ -11,14 +11,14 @@
   6. Publish the release.
   7. Wait for the **On Release** GitHub Action to finish. It updates `caper/version.txt`, commits that change to `main`,
   and force-moves the release tag to the version commit.
-  8. SSH into the target EC2 instance and take the [operator lock](Operator-lock). On prod, use `amplicon-prod` and `caper`. The checkout on the server needs to include `ops_lock.py`. If it doesn't yet, take the lock right after `git checkout` in step 10.
+  8. SSH into the target EC2 instance and take the [operator lock](Operator-lock). On prod, use `amplicon-prod` and `caper`. [Before the move to `scripts/`](Operator-lock#checkouts-from-before-the-move-to-scripts) the commands below were different, and the deploy that brings the move uses both forms.
 
      ```bash
      export OPS_LOCK_HOLDER=human:<you>     # an agent uses claude:<session id>
-     OPS="docker exec -w /srv -e OPS_LOCK_HOLDER -e OPS_LOCK_TOKEN amplicon-dev /opt/venv/bin/python"
+     OPS="docker exec -w /srv/caper -e OPS_LOCK_HOLDER -e OPS_LOCK_TOKEN amplicon-dev /opt/venv/bin/python"
 
-     $OPS ops_lock.py --expect-db caper-dev status    # if someone holds it, talk to them or use wait
-     $OPS ops_lock.py --expect-db caper-dev acquire --owner <you> --reason "deploying <release-tag>" --ttl 1h   # longer if rebuilding the image
+     $OPS -m caper.ops_lock --expect-db caper-dev status    # if someone holds it, talk to them or use wait
+     $OPS -m caper.ops_lock --expect-db caper-dev acquire --owner <you> --reason "deploying <release-tag>" --ttl 1h   # longer if rebuilding the image
      export OPS_LOCK_TOKEN=<the token it printed>
      ```
 
@@ -28,9 +28,9 @@
      Or from the same shell, which refuses `on` if you don't hold the lock:
 
      ```bash
-     $OPS shutdown_mode.py --expect-db caper-dev status
-     $OPS shutdown_mode.py --expect-db caper-dev on    # refuses while tasks run
-     $OPS shutdown_mode.py --expect-db caper-dev wait  # blocks until none run
+     $OPS -m caper.shutdown_mode --expect-db caper-dev status
+     $OPS -m caper.shutdown_mode --expect-db caper-dev on    # refuses while tasks run
+     $OPS -m caper.shutdown_mode --expect-db caper-dev wait  # blocks until none run
      ```
 
   10. In the running checkout:
@@ -69,7 +69,7 @@
       source caper/config.sh
       docker stop amplicon-${AMPLICON_ENV}
       docker rm amplicon-${AMPLICON_ENV}
-      ./start-server.sh
+      scripts/deploy/start-server.sh
       ```
 
   13. Verify the running container:
@@ -83,6 +83,6 @@
   14. Smoke-test the site.
   15. Return to `/admin-prepare-shutdown/` and disable shutdown mode.
 
-      From a shell: `$OPS shutdown_mode.py --expect-db caper-dev off`
-  16. Release the lock: `$OPS ops_lock.py --expect-db caper-dev release`
+      From a shell: `$OPS -m caper.shutdown_mode --expect-db caper-dev off`
+  16. Release the lock: `$OPS -m caper.ops_lock --expect-db caper-dev release`
   17. Repeat the deploy process for production after dev has been validated.

@@ -68,7 +68,7 @@
   - `~/stop-and-start-repo.sh` runs `docker stop` then `docker start`. The
     container's writable layer survives, so anything installed into it is still
     there.
-  - `./start-server.sh` runs `docker run`, creating a **new** container from the
+  - `scripts/deploy/start-server.sh` runs `docker run`, creating a **new** container from the
     image. Anything installed into the old container's writable layer is gone.
 
   So a dev box carrying a hand-installed dependency keeps working across
@@ -95,15 +95,14 @@
 
   ## 2. Take the operator lock and prepare the development server
 
-  Take the [operator lock](Operator-lock) first, from a shell on the server. The checkout on the server needs to include
-  `ops_lock.py`. If it doesn't yet, take the lock right after `git checkout` in step 4.
+  Take the [operator lock](Operator-lock) first, from a shell on the server. [Before the move to `scripts/`](Operator-lock#checkouts-from-before-the-move-to-scripts) the commands below were different, and the deploy that brings the move uses both forms.
 
   ```bash
   export OPS_LOCK_HOLDER=human:<you>     # an agent uses claude:<session id>
-  OPS="docker exec -w /srv -e OPS_LOCK_HOLDER -e OPS_LOCK_TOKEN amplicon-dev /opt/venv/bin/python"
+  OPS="docker exec -w /srv/caper -e OPS_LOCK_HOLDER -e OPS_LOCK_TOKEN amplicon-dev /opt/venv/bin/python"
 
-  $OPS ops_lock.py --expect-db caper-dev status    # if someone holds it, talk to them or use wait
-  $OPS ops_lock.py --expect-db caper-dev acquire --owner <you> --reason "deploying <commit-sha>" --ttl 1h
+  $OPS -m caper.ops_lock --expect-db caper-dev status    # if someone holds it, talk to them or use wait
+  $OPS -m caper.ops_lock --expect-db caper-dev acquire --owner <you> --reason "deploying <commit-sha>" --ttl 1h
   export OPS_LOCK_TOKEN=<the token it printed>
   ```
 
@@ -115,9 +114,9 @@
   Or from the same shell, which refuses `on` if you don't hold the lock:
 
   ```bash
-  $OPS shutdown_mode.py --expect-db caper-dev status
-  $OPS shutdown_mode.py --expect-db caper-dev on    # refuses while tasks run
-  $OPS shutdown_mode.py --expect-db caper-dev wait  # blocks until none run
+  $OPS -m caper.shutdown_mode --expect-db caper-dev status
+  $OPS -m caper.shutdown_mode --expect-db caper-dev on    # refuses while tasks run
+  $OPS -m caper.shutdown_mode --expect-db caper-dev wait  # blocks until none run
   ```
 
   ## 3. Inspect the current dev checkout
@@ -188,9 +187,9 @@
 
   If shutdown mode was enabled, return to /admin-prepare-shutdown/ and disable it after verification.
 
-  From a shell: `$OPS shutdown_mode.py --expect-db caper-dev off`
+  From a shell: `$OPS -m caper.shutdown_mode --expect-db caper-dev off`
 
-  Then release the lock: `$OPS ops_lock.py --expect-db caper-dev release`
+  Then release the lock: `$OPS -m caper.ops_lock --expect-db caper-dev release`
 
   ## Version-display caveat
 

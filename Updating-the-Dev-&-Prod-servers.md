@@ -34,5 +34,5 @@ Take the [operator lock](Operator-lock) before changing either server, and relea
 9. cd ~/AmpliconRepository_prod
 10. get the latest code “git fetch”
 11. checkout the latest using the tag you made “git checkout v2.16.3_042926”
-12. Create the new container instance “./start-server.sh”
+12. Create the new container instance “scripts/deploy/start-server.sh” (it was `./start-server.sh` before the move to `scripts/`)
 13. proceed to testing
