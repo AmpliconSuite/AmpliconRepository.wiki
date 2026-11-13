@@ -239,7 +239,8 @@ numbers come from the run in front of you rather than from this page.
 
 * **A bare `403` from the public sites is not an outage.** An AWS WAF with Bot
   Control fronts both load balancers and blocks `curl`'s default user agent on
-  page URLs; the allow-rule only covers `/api/v1/`. Health-check with
+  page URLs; only `/api/v1/` and the discovery files are open to it (see
+  [WAF changes](WAF-changes)). Health-check with
   `curl localhost:8000/` inside the box, or send a browser user agent. A healthy
   ALB target plus a 403 means the WAF, not the application.
 * **Deleting data does not shrink the cluster volume.** Hundreds of gigabytes

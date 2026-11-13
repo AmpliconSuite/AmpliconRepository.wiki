@@ -6,6 +6,7 @@ Welcome to the AmpliconRepository wiki!
 * [Deploying unreleased code to dev](Deploying-unreleased-code-to-dev)
 * [Creating a new release for AmpRepo](Creating-a-new-release-for-AmpRepo)
 * [**Operator lock**](Operator-lock) — take it before any write to dev or prod
+* [**WAF changes**](WAF-changes) — what the firewall lets through, and the only way to change it
 * [New Release Production Testing](New-Release-Production-Testing)
 * [Becoming Admin on a development server](Becoming-Admin-on-a-development-server)
 * [dev.ampliconrepository.org instructions](dev.ampliconrepository.org-instructions)

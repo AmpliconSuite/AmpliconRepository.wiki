@@ -12,6 +12,7 @@ Before any write to dev or prod:
 * `python -m caper.shutdown_mode on` and `off`
 * the `--apply` or `--execute` mode of a maintenance script, and backfills or migrations
 * `manage.py` commands that write
+* WAF changes (`python -m amprepo_waf edit ... --apply`): the firewall fronts both servers, so take prod's lock ([WAF changes](WAF-changes))
 * test runs or manual testing on dev that create, edit or delete projects
 
 You don't need it for reads, reports, dry runs, your own local database, or uploads through the site. Users are kept out by shutdown mode, which is separate.
