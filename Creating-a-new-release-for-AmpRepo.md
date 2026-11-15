@@ -11,7 +11,7 @@
   6. Publish the release.
   7. Wait for the **On Release** GitHub Action to finish. It updates `caper/version.txt`, commits that change to `main`,
   and force-moves the release tag to the version commit.
-  8. SSH into the target EC2 instance and take the [operator lock](Operator-lock). On prod, use `amplicon-prod` and `caper`. [Before the move to `scripts/`](Operator-lock#checkouts-from-before-the-move-to-scripts) the commands below were different, and the deploy that brings the move uses both forms.
+  8. SSH into the target EC2 instance and take the [operator lock](Operator-lock). On prod, use `amplicon-prod` and `caper`.
 
      ```bash
      export OPS_LOCK_HOLDER=human:<you>     # an agent uses claude:<session id>

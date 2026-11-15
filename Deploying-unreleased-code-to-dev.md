@@ -95,7 +95,7 @@
 
   ## 2. Take the operator lock and prepare the development server
 
-  Take the [operator lock](Operator-lock) first, from a shell on the server. [Before the move to `scripts/`](Operator-lock#checkouts-from-before-the-move-to-scripts) the commands below were different, and the deploy that brings the move uses both forms.
+  Take the [operator lock](Operator-lock) first, from a shell on the server.
 
   ```bash
   export OPS_LOCK_HOLDER=human:<you>     # an agent uses claude:<session id>

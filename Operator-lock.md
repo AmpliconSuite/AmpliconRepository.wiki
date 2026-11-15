@@ -2,7 +2,7 @@ The operator lock tells other people and agents that someone is changing dev or 
 
 There is no on/off switch. You take it for a job, and you release it when the job is done. If you forget or crash, the lease runs out by itself.
 
-It's on dev and prod since 2026-11-06, from release v4.9.0_110626. The commands on this page are for a checkout that has the tools in `scripts/` and the Django package (PR #749); an older checkout uses [the old form](#checkouts-from-before-the-move-to-scripts).
+It's on dev and prod since 2026-11-06, from release v4.9.0_110626. The commands on this page are for releases from v4.12.0_111226 on, which have the tools in `scripts/` and the Django package (PR #749). Both servers run that form since 2026-11-12. For a rollback to an older release, see [Rolling back past the move](#rolling-back-past-the-move-to-scripts).
 
 ## When you need it
 
@@ -50,15 +50,9 @@ docker exec -w /srv/caper amplicon-dev /opt/venv/bin/python -m caper.ops_lock --
 
 Don't use `run` for a deploy. A restart kills it inside the container, and the deploy would carry on without the lock.
 
-## Checkouts from before the move to `scripts/`
+## Rolling back past the move to `scripts/`
 
-Until PR #749, `ops_lock.py` and `shutdown_mode.py` sat at the repository root and ran from `/srv`. To see which form a server's checkout has:
-
-```bash
-test -f /home/ubuntu/AmpliconRepository-dev/ops_lock.py && echo "old: root" || echo "new: python -m caper.ops_lock"
-```
-
-The old form, for a checkout that still has the file at the root:
+Releases before v4.12.0_111226 keep `ops_lock.py` and `shutdown_mode.py` at the repository root, run from `/srv`. On a checkout of one of them, use the old form:
 
 ```bash
 OPS="docker exec -w /srv -e OPS_LOCK_HOLDER -e OPS_LOCK_TOKEN amplicon-dev /opt/venv/bin/python"
@@ -66,9 +60,7 @@ $OPS ops_lock.py --expect-db caper-dev status        # and acquire, release, wai
 $OPS shutdown_mode.py --expect-db caper-dev status   # and on, off, wait
 ```
 
-**The deploy that brings the move uses both.** Take the lock and turn shutdown mode on the old way, before `git checkout`. After the checkout `ops_lock.py` is gone from the root, so turn shutdown mode off and release the lock the new way, with `OPS` reset to `-w /srv/caper`. It's the same lock either way; only the path changed. If you roll back to an older checkout, switch back to the old form.
-
-That deploy also moves the four crontab jobs (backup, disk check, cleanup, snapshot). Edit both crontabs from `scripts/README.md` in the repository, under "Scheduled jobs".
+A rollback across the move uses both forms: take the lock and turn shutdown mode on the new way before `git checkout`, then turn it off and release the lock the old way. It's the same lock either way. The four crontab jobs (backup, disk check, cleanup, snapshot) also moved in that release, so put back the crontab from before it as well.
 
 ## The lease
 
